@@ -1,0 +1,171 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                      ⚡ INÍCIO RÁPIDO - 5 MINUTOS                             ║
+║                                                                                ║
+║                    Setup do Painel Administrativo LaserCraft                   ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+
+1️⃣  EXECUTE O SETUP (1 minuto)
+═════════════════════════════════════════════════════════════════════════════════
+
+Opção 1: Navegador (RECOMENDADO) ⭐
+──────────────────────────────────
+1. Abra seu navegador
+2. Acesse: http://localhost/setup-admin.php
+3. Aguarde até ver a mensagem de sucesso
+
+
+Opção 2: Duplo clique no arquivo
+──────────────────────────────────
+1. Abra: C:\laragon\www\lasercraft\RUN-SETUP.bat
+2. Aguarde até fechar a janela
+
+
+Opção 3: Linha de comando
+──────────────────────────
+cmd.exe
+cd C:\laragon\www\lasercraft
+php auto-setup.php
+
+
+⏱️  Tempo esperado: 30-60 segundos
+
+
+2️⃣  MOVA AS VIEWS (1 minuto)
+═════════════════════════════════════════════════════════════════════════════════
+
+Duplo clique em:
+C:\laragon\www\lasercraft\MOVE-VIEWS.bat
+
+Ou mova manualmente:
+- admin_layout_app.blade.php      → resources/views/admin/layouts/app.blade.php
+- admin_dashboard.blade.php       → resources/views/admin/dashboard.blade.php
+- admin_categories_*.blade.php    → resources/views/admin/categories/
+- admin_products_*.blade.php      → resources/views/admin/products/
+
+
+3️⃣  CONFIGURE AS ROTAS (2 minutos)
+═════════════════════════════════════════════════════════════════════════════════
+
+Abra: C:\laragon\www\lasercraft\routes\web.php
+
+Copie e cole ISTO ao final do arquivo:
+
+──────────────────────────────────────────────────────────────────────────────
+// Rotas do Painel Administrativo
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Dashboard
+    Route::get('/', [App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])
+        ->name('dashboard');
+    
+    // Categorias
+    Route::resource('categories', App\Http\Controllers\Admin\CategoryController::class);
+    
+    // Produtos
+    Route::resource('products', App\Http\Controllers\Admin\ProductController::class);
+});
+──────────────────────────────────────────────────────────────────────────────
+
+
+4️⃣  REGISTRE O MIDDLEWARE (1 minuto)
+═════════════════════════════════════════════════════════════════════════════════
+
+Abra: C:\laragon\www\lasercraft\app\Http\Kernel.php
+
+Procure por:
+    protected $routeMiddleware = [
+
+Adicione esta linha dentro do array:
+    'admin' => \App\Http\Middleware\AdminMiddleware::class,
+
+Ficará assim:
+    protected $routeMiddleware = [
+        'auth' => \App\Http\Middleware\Authenticate::class,
+        'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        // ... outras rotas
+    ];
+
+
+5️⃣  CRIAR USUÁRIO ADMIN (1 minuto)
+═════════════════════════════════════════════════════════════════════════════════
+
+Abra o prompt/terminal e execute:
+
+    php artisan tinker
+    >>> $user = User::first();
+    >>> $user->is_admin = 1;
+    >>> $user->save();
+    >>> exit
+
+Ou use SQL (HeidiSQL ou similar):
+
+    UPDATE users SET is_admin = 1 WHERE id = 1;
+
+
+🧪 TESTE (Menos de 1 minuto)
+═════════════════════════════════════════════════════════════════════════════════
+
+1. Acesse: http://localhost/login
+2. Faça login com suas credenciais
+3. Acesse: http://localhost/admin
+4. Você deverá ver o Dashboard do Admin
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+
+✅ SE TUDO FUNCIONOU:
+
+✓ Você vê o Dashboard
+✓ Você consegue navegar entre Categorias e Produtos
+✓ Você consegue criar, editar e deletar items
+✓ Você vê mensagens de sucesso/erro
+
+
+❌ SE NÃO FUNCIONOU:
+
+Erro: "Unauthorized access"
+→ Verifique se is_admin = 1
+
+Erro: "Route not found"
+→ Execute: php artisan route:clear
+
+Erro: "Class not found"
+→ Execute: composer dump-autoload
+
+Erro: "Página branca"
+→ Verifique: storage/logs/laravel.log
+
+Erro: "403 Forbidden"
+→ Você pode não ser admin. Execute novamente o passo 5.
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+
+📞 SUPORTE RÁPIDO:
+
+Comando para limpar cache:
+    php artisan cache:clear
+    php artisan view:clear
+    php artisan route:clear
+
+Comando para resetar tudo:
+    php artisan migrate:refresh --seed
+
+Ver logs de erro:
+    Abra: C:\laragon\www\lasercraft\storage\logs\laravel.log
+
+
+═════════════════════════════════════════════════════════════════════════════════
+
+
+🎉 PRONTO!
+
+Você acabou de criar um painel administrativo profissional em 5 minutos!
+
+Aproveite! 🚀
+
+═════════════════════════════════════════════════════════════════════════════════
