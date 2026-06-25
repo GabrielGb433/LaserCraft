@@ -14,9 +14,12 @@ class ProductController extends Controller
         $query = Product::with(['primaryImage', 'category', 'images'])
             ->where('active', true);
 
-        // Filter by category
+        // Filter by category slug
         if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
+            $category = Category::where('slug', $request->category)->first();
+            if ($category) {
+                $query->where('category_id', $category->id);
+            }
         }
 
         // Search

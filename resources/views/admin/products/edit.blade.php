@@ -307,43 +307,57 @@
 </form>
 
 <script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const setPrimaryImageUrl = @json(route('admin.products.images.set-primary', [$product, '__IMAGE__']));
+const deleteImageUrl = @json(route('admin.products.images.delete', [$product, '__IMAGE__']));
+
 async function setPrimaryImage(imageId) {
     if (!confirm('Definir esta imagem como principal?')) return;
-    
+
     try {
-        const response = await fetch(`{{ route('admin.products.images.set-primary', [$product, ':image']) }}`.replace(':image', imageId), {
+        const response = await fetch(setPrimaryImageUrl.replace('__IMAGE__', imageId), {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            }
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
         });
-        
+
+        const data = await response.json().catch(() => ({}));
+
         if (response.ok) {
             location.reload();
+            return;
         }
+
+        alert(data.error || 'Erro ao definir imagem principal.');
     } catch (error) {
-        alert('Erro ao definir imagem principal');
+        alert('Erro ao definir imagem principal.');
     }
 }
 
 async function deleteImage(imageId) {
     if (!confirm('Tem certeza que deseja excluir esta imagem?')) return;
-    
+
     try {
-        const response = await fetch(`{{ route('admin.products.images.delete', [$product, ':image']) }}`.replace(':image', imageId), {
+        const response = await fetch(deleteImageUrl.replace('__IMAGE__', imageId), {
             method: 'DELETE',
             headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            }
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            },
         });
-        
+
+        const data = await response.json().catch(() => ({}));
+
         if (response.ok) {
             location.reload();
+            return;
         }
+
+        alert(data.error || 'Erro ao excluir imagem.');
     } catch (error) {
-        alert('Erro ao excluir imagem');
+        alert('Erro ao excluir imagem.');
     }
 }
 </script>

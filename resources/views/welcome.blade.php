@@ -101,13 +101,13 @@
         }
 
         .glass-effect {
-            background: rgba(15, 15, 15, 0.8);
+            background: var(--color-bg-secondary);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(217, 119, 6, 0.2);
+            border: 1px solid var(--color-border-primary);
         }
 
         .gradient-gold {
-            background: linear-gradient(135deg, rgba(217, 119, 6, 0.15) 0%, rgba(217, 119, 6, 0.05) 100%);
+            background: linear-gradient(135deg, var(--color-accent-bg-light) 0%, var(--color-accent-bg) 100%);
         }
 
         .neon-text-green {
@@ -115,7 +115,7 @@
         }
 
         .wood-texture {
-            background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #78350f 100%);
+            background: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent-primary) 50%, var(--color-accent-dark) 100%);
         }
 
         .hover-lift {
@@ -124,15 +124,40 @@
 
         .hover-lift:hover {
             transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(217, 119, 6, 0.2);
+            box-shadow: 0 20px 40px var(--color-accent-bg-light);
         }
 
         .transition-smooth {
             transition: all 0.3s ease;
         }
+
+        /* Carousel Styles */
+        .carousel-slide {
+            position: absolute;
+            inset: 0;
+        }
+
+        .carousel-indicator {
+            cursor: pointer;
+        }
+
+        .carousel-indicator:hover {
+            transform: scale(1.1);
+        }
+
+        .carousel-indicator.active {
+            background-color: var(--color-accent-light);
+            width: 1.5rem;
+        }
     </style>
 </head>
-<body class="bg-black text-gray-100 overflow-x-hidden">
+<body class="overflow-x-hidden" style="background-color: var(--color-bg-primary); color: var(--color-text-primary);">
+    <!-- Theme Gradient Background -->
+    <div class="theme-gradient-bg pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+        <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-amber-600/5 blur-3xl"></div>
+    </div>
+
     <!-- Navbar -->
     <nav class="glass-effect fixed w-full top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -153,10 +178,13 @@
                     <a href="#sobre" class="hover:text-amber-500 transition-smooth">Sobre</a>
                 </div>
 
-                <!-- CTA Mobile -->
-                <a href="https://wa.me/5551985450905" class="hidden md:block px-6 py-2 bg-gradient-to-r from-amber-600 to-amber-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-amber-500/50 transition-smooth">
-                    Contato
-                </a>
+                <!-- Theme Toggle -->
+                <div class="ml-4">
+                    <x-theme-toggle />
+                </div>
+
+                <!-- Contato -->
+                <x-public-contact-buttons />
 
                 <!-- Mobile Menu Button -->
                 <button class="md:hidden text-amber-500">
@@ -183,7 +211,7 @@
                     <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
                         Criatividade <span class="text-amber-500">Cortada a Laser</span>
                     </h1>
-                    <p class="text-lg text-gray-300 mb-8 leading-relaxed">
+                    <p class="text-lg mb-8 leading-relaxed" style="color: var(--color-text-secondary);">
                         Transformamos suas ideias em produtos únicos e personalizados. Precisão artesanal com tecnologia de ponta.
                     </p>
                     
@@ -199,46 +227,69 @@
                     <div class="flex gap-8 mt-12 text-sm">
                         <div>
                             <div class="text-2xl font-bold text-amber-500">100+</div>
-                            <div class="text-gray-400">Projetos Realizados</div>
+                            <div style="color: var(--color-text-tertiary);">Projetos Realizados</div>
                         </div>
                         <div>
                             <div class="text-2xl font-bold text-amber-500">99%</div>
-                            <div class="text-gray-400">Satisfação</div>
+                            <div style="color: var(--color-text-tertiary);">Satisfação</div>
                         </div>
                         <div>
                             <div class="text-2xl font-bold text-amber-500">Até 8h</div>
-                            <div class="text-gray-400">Resposta Rápida</div>
+                            <div style="color: var(--color-text-tertiary);">Resposta Rápida</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Visual - Hero Product -->
+                <!-- Right Visual - Hero Product Carousel -->
                 <div class="relative animate-slide-in-right">
-                    @if($heroProduct)
-                        <a href="{{ route('products.show', $heroProduct->slug) }}" class="block">
-                            @if($heroProduct->primaryImage)
-                                <div class="w-full h-96 rounded-2xl overflow-hidden">
-                                    <img src="{{ $heroProduct->primaryImage->image_url }}" alt="{{ $heroProduct->name }}" class="w-full h-full object-cover">
-                                </div>
-                            @elseif($heroProduct->images->count() > 0)
-                                <div class="w-full h-96 rounded-2xl overflow-hidden">
-                                    <img src="{{ $heroProduct->images->first()->image_url }}" alt="{{ $heroProduct->name }}" class="w-full h-full object-cover">
-                                </div>
-                            @else
-                                <div class="w-full h-96 wood-texture rounded-2xl opacity-80 flex items-center justify-center overflow-hidden">
-                                    <div class="text-center">
-                                        <svg class="w-32 h-32 mx-auto text-amber-400 opacity-80" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-                                        </svg>
-                                        <p class="text-amber-200 mt-4 text-sm">Laser Cutting Precision</p>
+                    @if($heroProducts && $heroProducts->count() > 0)
+                        <div class="hero-carousel relative" data-carousel-count="{{ $heroProducts->count() }}">
+                            <!-- Carousel Slides -->
+                            <div class="carousel-slides relative w-full h-96 rounded-2xl overflow-hidden">
+                                @foreach($heroProducts as $index => $product)
+                                    <div class="carousel-slide absolute inset-0 transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}" data-slide="{{ $index }}">
+                                        <a href="{{ route('products.show', $product->slug) }}" class="block h-full">
+                                            @if($product->primaryImage)
+                                                <div class="w-full h-full">
+                                                    <img src="{{ $product->primaryImage->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                                </div>
+                                            @elseif($product->images->count() > 0)
+                                                <div class="w-full h-full">
+                                                    <img src="{{ $product->images->first()->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                                </div>
+                                            @else
+                                                <div class="w-full h-full wood-texture flex items-center justify-center">
+                                                    <div class="text-center">
+                                                        <svg class="w-32 h-32 mx-auto text-amber-400 opacity-80" fill="currentColor" viewBox="0 0 24 24">
+                                                            <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                                                        </svg>
+                                                        <p class="text-amber-200 mt-4 text-sm">Laser Cutting Precision</p>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            <!-- Product Info Overlay -->
+                                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                                                <h3 class="text-xl font-bold text-amber-500">{{ $product->name }}</h3>
+                                                <p class="text-amber-400">{{ $product->formatted_price }}</p>
+                                            </div>
+                                        </a>
                                     </div>
+                                @endforeach
+                            </div>
+
+                            <!-- Carousel Indicators -->
+                            @if($heroProducts->count() > 1)
+                                <div class="carousel-indicators flex justify-center gap-2 mt-4">
+                                    @foreach($heroProducts as $index => $product)
+                                        <button type="button" 
+                                                class="carousel-indicator w-3 h-3 rounded-full transition-all duration-300 {{ $index === 0 ? 'bg-amber-500 w-6' : 'bg-gray-500 hover:bg-amber-400' }}" 
+                                                data-slide="{{ $index }}"
+                                                aria-label="Slide {{ $index + 1 }}">
+                                        </button>
+                                    @endforeach
                                 </div>
                             @endif
-                            <div class="mt-4 text-center">
-                                <h3 class="text-xl font-bold text-amber-500">{{ $heroProduct->name }}</h3>
-                                <p class="text-amber-400">{{ $heroProduct->formatted_price }}</p>
-                            </div>
-                        </a>
+                        </div>
                     @else
                         <div class="w-full h-96 wood-texture rounded-2xl opacity-80 flex items-center justify-center overflow-hidden">
                             <div class="text-center">
@@ -265,12 +316,12 @@
                 <h2 class="text-4xl md:text-5xl font-bold mb-4">
                     Nossas <span class="text-amber-500">Categorias</span>
                 </h2>
-                <p class="text-gray-400 text-lg">Explore produtos em diferentes áreas</p>
+                <p class="text-lg" style="color: var(--color-text-tertiary);">Explore produtos em diferentes áreas</p>
             </div>
 
             <div class="grid md:grid-cols-3 gap-8">
                 @forelse($categories as $category)
-                    <div class="hover-lift glass-effect p-8 rounded-xl border border-amber-600/30 group">
+                    <div class="hover-lift glass-effect p-8 rounded-xl border group" style="border-color: var(--color-accent-bg-light);">
                         @if($category->image)
                             <div class="w-16 h-16 mb-4 rounded-lg overflow-hidden">
                                 <img src="{{ asset('storage/' . $category->image) }}" alt="{{ $category->name }}" class="w-full h-full object-cover">
@@ -279,13 +330,13 @@
                             <div class="text-5xl mb-4">🎨</div>
                         @endif
                         <h3 class="text-2xl font-bold mb-2">{{ $category->name }}</h3>
-                        <p class="text-gray-400 mb-6">{{ $category->description ?? 'Explore nossos produtos nesta categoria' }}</p>
-                        <a href="#" class="text-amber-500 hover:text-amber-400 font-semibold transition-smooth">
+                        <p class="mb-6" style="color: var(--color-text-tertiary);">{{ $category->description ?? 'Explore nossos produtos nesta categoria' }}</p>
+                        <a href="{{ route('products.index', ['category' => $category->slug]) }}" class="font-semibold transition-smooth" style="color: var(--color-accent-light);" onmouseover="this.style.color = 'var(--color-accent-primary)'" onmouseout="this.style.color = 'var(--color-accent-light)'">
                             Explorar →
                         </a>
                     </div>
                 @empty
-                    <div class="col-span-3 text-center text-gray-400">
+                    <div class="col-span-3 text-center" style="color: var(--color-text-tertiary);">
                         <p>Nenhuma categoria disponível no momento.</p>
                     </div>
                 @endforelse
@@ -300,7 +351,7 @@
                 <h2 class="text-4xl md:text-5xl font-bold mb-4">
                     Produtos em <span class="text-amber-500">Destaque</span>
                 </h2>
-                <p class="text-gray-400 text-lg">Conheça nossas criações mais populares</p>
+                <p class="text-lg" style="color: var(--color-text-tertiary);">Conheça nossas criações mais populares</p>
             </div>
 
             <div class="grid md:grid-cols-4 gap-6">
@@ -326,7 +377,7 @@
                                 <span class="text-xs text-amber-500 font-semibold uppercase tracking-wider">{{ $product->category->name }}</span>
                             @endif
                             <h3 class="text-xl font-bold mb-2">{{ $product->name }}</h3>
-                            <p class="text-gray-400 text-sm mb-4">{{ $product->short_description ?? 'Produto premium cortado a laser' }}</p>
+                            <p class="text-sm mb-4" style="color: var(--color-text-tertiary);">{{ $product->short_description ?? 'Produto premium cortado a laser' }}</p>
                             <div class="flex justify-between items-center">
                                 <span class="text-amber-500 font-bold">{{ $product->formatted_price }}</span>
                                 <a href="{{ route('products.show', $product->slug) }}" class="w-10 h-10 rounded-full bg-amber-500 text-black flex items-center justify-center hover:bg-amber-400 transition-smooth">
@@ -336,7 +387,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-4 text-center text-gray-400">
+                    <div class="col-span-4 text-center" style="color: var(--color-text-tertiary);">
                         <p>Nenhum produto disponível no momento.</p>
                     </div>
                 @endforelse
@@ -369,7 +420,7 @@
                         Por que escolher <span class="text-amber-500">LaserCraft</span>?
                     </h2>
                     
-                    <p class="text-gray-400 text-lg mb-8">
+                    <p class="text-lg mb-8" style="color: var(--color-text-secondary);">
                         Combinamos a precisão da tecnologia laser com o toque artesanal que faz a diferença. Cada projeto é único, personalizado e feito com paixão.
                     </p>
 
@@ -378,28 +429,28 @@
                             <span class="text-amber-500 font-bold text-xl">✓</span>
                             <div>
                                 <h4 class="font-bold mb-1">Precisão Milimétrica</h4>
-                                <p class="text-gray-400 text-sm">Equipamento laser de última geração</p>
+                                <p class="text-sm" style="color: var(--color-text-tertiary);">Equipamento laser de última geração</p>
                             </div>
                         </li>
                         <li class="flex items-start space-x-4">
                             <span class="text-amber-500 font-bold text-xl">✓</span>
                             <div>
                                 <h4 class="font-bold mb-1">Materiais Premium</h4>
-                                <p class="text-gray-400 text-sm">Selecionamos os melhores fornecedores</p>
+                                <p class="text-sm" style="color: var(--color-text-tertiary);">Selecionamos os melhores fornecedores</p>
                             </div>
                         </li>
                         <li class="flex items-start space-x-4">
                             <span class="text-amber-500 font-bold text-xl">✓</span>
                             <div>
                                 <h4 class="font-bold mb-1">Personalização Total</h4>
-                                <p class="text-gray-400 text-sm">Sem limites para sua criatividade</p>
+                                <p class="text-sm" style="color: var(--color-text-tertiary);">Sem limites para sua criatividade</p>
                             </div>
                         </li>
                         <li class="flex items-start space-x-4">
                             <span class="text-amber-500 font-bold text-xl">✓</span>
                             <div>
                                 <h4 class="font-bold mb-1">Suporte Dedicado</h4>
-                                <p class="text-gray-400 text-sm">Acompanhamento desde o briefing até entrega</p>
+                                <p class="text-sm" style="color: var(--color-text-tertiary);">Acompanhamento desde o briefing até entrega</p>
                             </div>
                         </li>
                     </ul>
@@ -426,7 +477,7 @@
                 <!-- Sobre -->
                 <div>
                     <h3 class="text-xl font-bold mb-4">LaserCraft</h3>
-                    <p class="text-gray-400 text-sm">
+                    <p class="text-sm" style="color: var(--color-text-tertiary);">
                         Transformando criatividade em realidade com tecnologia laser de ponta.
                     </p>
                 </div>
@@ -434,7 +485,7 @@
                 <!-- Links -->
                 <div>
                     <h4 class="font-semibold mb-4">Navegação</h4>
-                    <ul class="space-y-2 text-sm text-gray-400">
+                    <ul class="space-y-2 text-sm" style="color: var(--color-text-tertiary);">
                         <li><a href="#" class="hover:text-amber-500 transition-smooth">Início</a></li>
                         <li><a href="#categorias" class="hover:text-amber-500 transition-smooth">Categorias</a></li>
                         <li><a href="#produtos" class="hover:text-amber-500 transition-smooth">Produtos</a></li>
@@ -445,7 +496,7 @@
                 <!-- Contato -->
                 <div>
                     <h4 class="font-semibold mb-4">Contato</h4>
-                    <ul class="space-y-2 text-sm text-gray-400">
+                    <ul class="space-y-2 text-sm" style="color: var(--color-text-tertiary);">
                         <li class="hover:text-amber-500 transition-smooth">📧 gabriel_gbatista@hotmail.com</li>
                         <li class="hover:text-amber-500 transition-smooth">📱 51 985450905</li>
                         <li class="hover:text-amber-500 transition-smooth">📍 Porto Alegre, RS</li>
@@ -456,13 +507,13 @@
                 <div>
                     <h4 class="font-semibold mb-4">Redes Sociais</h4>
                     <div class="flex space-x-4">
-                        <a href="https://www.facebook.com/gabriel.batista" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center hover:border-amber-500 transition-smooth border border-gray-600">
+                        <a href="https://www.facebook.com/gabriel.batista" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center transition-smooth border" style="border-color: var(--color-border-secondary);" onmouseover="this.style.borderColor = 'var(--color-accent-light)'" onmouseout="this.style.borderColor = 'var(--color-border-secondary)'">
                             f
                         </a>
-                        <a href="#" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center hover:border-amber-500 transition-smooth border border-gray-600">
+                        <a href="#" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center transition-smooth border" style="border-color: var(--color-border-secondary);" onmouseover="this.style.borderColor = 'var(--color-accent-light)'" onmouseout="this.style.borderColor = 'var(--color-border-secondary)'">
                             📷
                         </a>
-                        <a href="#" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center hover:border-amber-500 transition-smooth border border-gray-600">
+                        <a href="#" class="w-10 h-10 rounded-lg glass-effect flex items-center justify-center transition-smooth border" style="border-color: var(--color-border-secondary);" onmouseover="this.style.borderColor = 'var(--color-accent-light)'" onmouseout="this.style.borderColor = 'var(--color-border-secondary)'">
                             𝕏
                         </a>
                     </div>
@@ -471,10 +522,10 @@
 
             <!-- Bottom -->
             <div class="border-t border-amber-600/20 pt-8 flex flex-col md:flex-row justify-between items-center">
-                <p class="text-gray-500 text-sm">
+                <p class="text-sm" style="color: var(--color-text-quaternary);">
                     © 2026 LaserCraft. Todos os direitos reservados.
                 </p>
-                <div class="flex space-x-6 mt-4 md:mt-0 text-sm text-gray-500">
+                <div class="flex space-x-6 mt-4 md:mt-0 text-sm" style="color: var(--color-text-quaternary);">
                     <a href="#" class="hover:text-amber-500 transition-smooth">Privacidade</a>
                     <a href="#" class="hover:text-amber-500 transition-smooth">Termos</a>
                     <a href="#" class="hover:text-amber-500 transition-smooth">Cookie</a>
@@ -499,9 +550,9 @@
         const navbar = document.querySelector('nav');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
-                navbar.style.backgroundColor = 'rgba(15, 15, 15, 0.95)';
+                navbar.style.backgroundColor = 'var(--color-bg-secondary)';
             } else {
-                navbar.style.backgroundColor = 'rgba(15, 15, 15, 0.8)';
+                navbar.style.backgroundColor = 'var(--color-bg-secondary)';
             }
         });
 
@@ -522,6 +573,68 @@
 
         document.querySelectorAll('section').forEach(section => {
             observer.observe(section);
+        });
+
+        // Hero Carousel Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const carousel = document.querySelector('.hero-carousel');
+            if (!carousel) return;
+
+            const slides = carousel.querySelectorAll('.carousel-slide');
+            const indicators = carousel.querySelectorAll('.carousel-indicator');
+            const slideCount = parseInt(carousel.dataset.carouselCount);
+
+            // Don't start carousel if there's only one slide
+            if (slideCount <= 1) return;
+
+            let currentSlide = 0;
+            let autoRotateInterval;
+
+            function goToSlide(index) {
+                // Remove active class from current slide and indicator
+                slides[currentSlide].classList.remove('opacity-100');
+                slides[currentSlide].classList.add('opacity-0');
+                indicators[currentSlide].classList.remove('bg-amber-500', 'w-6');
+                indicators[currentSlide].classList.add('bg-gray-500');
+
+                // Update current slide
+                currentSlide = index;
+
+                // Add active class to new slide and indicator
+                slides[currentSlide].classList.remove('opacity-0');
+                slides[currentSlide].classList.add('opacity-100');
+                indicators[currentSlide].classList.remove('bg-gray-500');
+                indicators[currentSlide].classList.add('bg-amber-500', 'w-6');
+            }
+
+            function nextSlide() {
+                const nextIndex = (currentSlide + 1) % slideCount;
+                goToSlide(nextIndex);
+            }
+
+            function startAutoRotate() {
+                autoRotateInterval = setInterval(nextSlide, 5000);
+            }
+
+            function stopAutoRotate() {
+                clearInterval(autoRotateInterval);
+            }
+
+            // Add click handlers to indicators
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    stopAutoRotate();
+                    goToSlide(index);
+                    startAutoRotate();
+                });
+            });
+
+            // Start auto-rotation
+            startAutoRotate();
+
+            // Pause on hover
+            carousel.addEventListener('mouseenter', stopAutoRotate);
+            carousel.addEventListener('mouseleave', startAutoRotate);
         });
     </script>
 </body>

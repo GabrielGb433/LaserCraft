@@ -51,9 +51,7 @@
                     <a href="{{ route('products.index') }}" class="text-amber-500 font-semibold">Catálogo</a>
                 </div>
 
-                <a href="https://wa.me/5551985450905" class="hidden md:block px-6 py-2 bg-gradient-to-r from-amber-600 to-amber-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-amber-500/50 transition-smooth">
-                    Contato
-                </a>
+                <x-public-contact-buttons />
             </div>
         </div>
     </nav>
@@ -75,7 +73,7 @@
                     <select name="category" class="bg-black/50 border border-amber-600/30 rounded-lg px-4 py-3 focus:outline-none focus:border-amber-500">
                         <option value="">Todas as Categorias</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                            <option value="{{ $category->slug }}" {{ request('category') == $category->slug ? 'selected' : '' }}>
                                 {{ $category->name }}
                             </option>
                         @endforeach

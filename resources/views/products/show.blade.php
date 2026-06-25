@@ -42,9 +42,7 @@
                     <a href="{{ route('products.index') }}" class="hover:text-amber-500 transition-smooth">Catálogo</a>
                 </div>
 
-                <a href="https://wa.me/5551985450905" class="hidden md:block px-6 py-2 bg-gradient-to-r from-amber-600 to-amber-500 rounded-lg font-semibold hover:shadow-lg hover:shadow-amber-500/50 transition-smooth">
-                    Contato
-                </a>
+                <x-public-contact-buttons />
             </div>
         </div>
     </nav>

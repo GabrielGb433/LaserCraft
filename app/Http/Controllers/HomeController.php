@@ -10,14 +10,14 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        // Produto principal em destaque para o hero
-        $heroProduct = Product::with(['primaryImage', 'category', 'images'])
+        // Produtos em destaque para o carrossel do hero
+        $heroProducts = Product::with(['primaryImage', 'category', 'images'])
             ->where('active', true)
             ->where('is_featured', true)
             ->latest()
-            ->first();
+            ->get();
 
-        // Produtos destaque para a seção de produtos
+        // Produtos destaque para a seção de produtos (excluindo os do hero para não duplicar)
         $featuredProducts = Product::with(['primaryImage', 'category', 'images'])
             ->where('active', true)
             ->where('is_featured', true)
@@ -28,7 +28,7 @@ class HomeController extends Controller
         $categories = Category::latest()->take(6)->get();
 
         return view('welcome', compact(
-            'heroProduct',
+            'heroProducts',
             'featuredProducts',
             'categories'
         ));

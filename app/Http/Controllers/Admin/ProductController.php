@@ -303,14 +303,45 @@ class ProductController extends Controller
 
 
         return redirect()
-
             ->route('admin.products.index')
-
             ->with('success', 'Produto removido com sucesso.');
-
     }
 
+    public function setPrimaryImage(Product $product, ProductImage $image): JsonResponse
+    {
+        if ($image->product_id !== $product->id) {
+            return response()->json(['error' => 'Imagem não pertence a este produto.'], 403);
+        }
 
+        ProductImage::where('product_id', $product->id)->update(['is_primary' => false]);
+        $image->update(['is_primary' => true]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function deleteImage(Product $product, ProductImage $image): JsonResponse
+    {
+        if ($image->product_id !== $product->id) {
+            return response()->json(['error' => 'Imagem não pertence a este produto.'], 403);
+        }
+
+        $wasPrimary = $image->is_primary;
+
+        Storage::disk('public')->delete($image->image_path);
+        $image->delete();
+
+        if ($wasPrimary) {
+            $nextPrimary = ProductImage::where('product_id', $product->id)
+                ->orderBy('order')
+                ->first();
+
+            if ($nextPrimary) {
+                $nextPrimary->update(['is_primary' => true]);
+            }
+        }
+
+        return response()->json(['success' => true]);
+    }
 
     private function handleImageUploads(Product $product, $images, $primaryImageId = null): void
 
